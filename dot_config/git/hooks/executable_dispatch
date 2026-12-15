@@ -1,0 +1,15 @@
+#!/bin/sh
+# core.hooksPath points at this folder, and git then skips .git/hooks.
+# Each hook name here is a symlink to this script. It runs the global check
+# for that hook, then hands off to the repo's own hook if there is one.
+hook=$(basename "$0")
+here=$(dirname "$0")
+
+if [ "$hook" = commit-msg ]; then
+  "$here/vale-commit-msg" "$1" || exit 1
+fi
+
+repo_hook="$(git rev-parse --git-common-dir)/hooks/$hook"
+if [ -x "$repo_hook" ]; then
+  exec "$repo_hook" "$@"
+fi

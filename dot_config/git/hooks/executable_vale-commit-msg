@@ -1,0 +1,24 @@
+#!/bin/sh
+# Lints a commit message with Vale (ai-tells + ai-tells-commits).
+# Strips git's comment lines and the `commit -v` diff first, because Vale
+# reads "# ..." as markdown headings. Blocks only on Vale findings: if Vale
+# is missing or fails to run, the commit goes through.
+command -v vale >/dev/null 2>&1 || exit 0
+
+c=$(git config core.commentChar 2>/dev/null || echo '#')
+[ "$c" = auto ] && c='#'
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+# The file name must stay COMMIT_EDITMSG to match the vale.ini section.
+sed -e "/^$c -\{24\} >8 -\{24\}\$/,\$d" -e "/^$c/d" "$1" > "$tmp/COMMIT_EDITMSG"
+
+out=$(vale --no-wrap "$tmp/COMMIT_EDITMSG" 2>&1)
+case $? in
+  0) exit 0 ;;
+  1) printf '%s\n' "$out" >&2
+     echo "vale: fix the commit message, or skip this check with --no-verify" >&2
+     exit 1 ;;
+  *) echo "vale: failed to run; commit not checked" >&2
+     exit 0 ;;
+esac

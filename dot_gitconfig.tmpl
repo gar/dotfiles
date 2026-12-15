@@ -1,6 +1,8 @@
 [color]
 	ui = auto
 [core]
+	# Global hooks. Each one hands off to the repo's own .git/hooks (see dispatch).
+	hooksPath = ~/.config/git/hooks
 [alias]
 	oops = commit --amend -C HEAD
 	shove = push --force-with-lease
