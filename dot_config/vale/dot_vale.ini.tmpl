@@ -1,0 +1,19 @@
+# Global Vale config: Vale merges it under any project .vale.ini. On macOS
+# Vale reads ~/Library/Application Support/vale/.vale.ini, a symlink to this.
+# Shared by nvim (vale_ls), the git commit-msg hook and the Claude hooks.
+# `vale sync` (run_onchange_after_vale-sync.sh.tmpl) downloads the styles.
+StylesPath = {{ .chezmoi.homeDir }}/.local/share/vale/styles
+MinAlertLevel = suggestion
+
+Packages = https://github.com/tbhb/vale-ai-tells/releases/download/v1.37.0/ai-tells.zip, \
+  https://github.com/tbhb/vale-ai-tells/releases/download/v1.37.0/ai-tells-commits.zip
+
+[formats]
+COMMIT_EDITMSG = md
+
+[*.md]
+BasedOnStyles = ai-tells
+
+# **/ also matches absolute paths, which git passes in worktrees
+[{COMMIT_EDITMSG,**/COMMIT_EDITMSG}]
+BasedOnStyles = ai-tells, ai-tells-commits

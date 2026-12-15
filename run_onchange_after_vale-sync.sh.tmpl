@@ -1,0 +1,8 @@
+#!/bin/sh
+# Downloads the Vale styles named in the global config's Packages line.
+# Runs again when the config changes. vale.ini hash: {{ include "dot_config/vale/dot_vale.ini.tmpl" | sha256sum }}
+if ! command -v vale >/dev/null 2>&1; then
+  echo "vale not installed; skipping vale sync" >&2
+  exit 0
+fi
+cd "$HOME" && vale sync

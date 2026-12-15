@@ -180,7 +180,8 @@ return {
       -- automatic_enable calls vim.lsp.enable() for installed servers.
       -- Exclude formatters/linters that mason installs but are not LSP servers.
       require("mason-lspconfig").setup({
-        ensure_installed = { "lua_ls", "pyright", "ts_ls", "clangd" },
+        -- vale_ls reads the global Vale config (dot_config/vale) for ai-tells
+        ensure_installed = { "lua_ls", "pyright", "ts_ls", "clangd", "vale_ls" },
         automatic_enable = {
           exclude = { "stylua" },
         },

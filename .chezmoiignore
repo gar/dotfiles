@@ -6,6 +6,7 @@ CLAUDE.md
 {{- if ne .chezmoi.os "darwin" }}
 .macos
 .config/raycast-scripts
+Library
 {{- end }}
 
 {{- if eq .chezmoi.os "darwin" }}
