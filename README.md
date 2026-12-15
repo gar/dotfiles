@@ -295,6 +295,9 @@ No manual GitHub setup is required — the workflow runs automatically once `.gi
 | `dot_config/ghostty/config.tmpl` | Ghostty terminal config (font size 16 on macOS, 12 on Linux; macOS: Cmd+backtick quake-style quick terminal) |
 | `dot_config/xdg-terminals.list` | Makes Ghostty the default terminal on Linux (GNOME `Ctrl+Alt+T`, via `xdg-terminal-exec`) |
 | `dot_config/nvim/` | Neovim config (LSP, completion, fuzzy find, floating terminal, etc.) |
+| `dot_config/vale/` | Global [Vale](https://vale.sh) config with the [ai-tells](https://github.com/tbhb/vale-ai-tells) styles. Used by Neovim (`vale_ls`), the git `commit-msg` hook and the Claude hooks |
+| `dot_config/git/hooks/` | Global git hooks. `commit-msg` lints the message with Vale. Bypass with `git commit --no-verify`. After the global hook, git runs the repo's own `.git/hooks` hook of the same name |
+| `private_dot_claude/hooks/` | Claude Code hooks that run Vale on markdown files Claude writes and on its final reply |
 | `Brewfile` | Homebrew packages and casks (macOS only) |
 | `.chezmoiignore` | OS- and `isWork`-conditional file exclusions |
 | `bin/executable_bootstrap.sh` | Cross-platform machine bootstrap script |

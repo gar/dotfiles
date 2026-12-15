@@ -151,6 +151,13 @@ Two escape hatches for machine-specific settings that must not be committed:
 
 `lua/features/git_worktree.lua` configures [git-worktree.nvim](https://github.com/ThePrimeagen/git-worktree.nvim) with Telescope integration. Keymaps use the `<leader>gw` prefix. Shell aliases (`gwl`, `gwa`, `gwd`, `gwp`) are defined in `dot_zshrc.tmpl`. Claude Code's native `--worktree` flag works independently of this plugin — the plugin adds in-editor switching via Telescope.
 
+### Vale (ai-tells)
+
+- Global config `dot_config/vale/dot_vale.ini.tmpl`. Vale merges it under any project `.vale.ini`. Do not set `VALE_CONFIG_PATH`, because it turns off the project config search. macOS reads `~/Library/Application Support/vale/.vale.ini`, a symlink from `private_Library/` (ignored on Linux). Styles go to `~/.local/share/vale/styles` via `run_onchange_after_vale-sync.sh.tmpl`.
+- Commit messages: `core.hooksPath = ~/.config/git/hooks`. Every hook name there is a symlink to `dispatch`, which runs `vale-commit-msg` for `commit-msg`, then execs the repo's own `.git/hooks/<name>`. To add a hook type, add a `symlink_<name>` containing `dispatch`. `pre-commit install` refuses while `core.hooksPath` is set: run `GIT_CONFIG_GLOBAL=/dev/null pre-commit install`.
+- Claude: `private_dot_claude/hooks/` (PostToolUse on `*.md`, Stop on the final reply). `private_dot_claude/modify_private_settings.json` merges only those hooks into the unmanaged `~/.claude/settings.json` with jq.
+- If `vale` is missing, each hook exits 0, so Linux machines (where bootstrap does not install vale) skip the checks.
+
 ### When editing templates
 
 - Templates may reference `.isWork` / `.email`; they error without config data, so test with a fixture: `chezmoi --config-format toml --config <(printf '[data]\nisWork = false\nemail = "test@example.com"\n') execute-template --init < file.tmpl`
