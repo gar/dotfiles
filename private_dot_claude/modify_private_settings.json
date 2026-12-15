@@ -1,0 +1,17 @@
+#!/bin/sh
+# chezmoi modify_ script. Claude Code writes settings.json itself, so chezmoi
+# merges only the Vale hooks into it. Old vale hook entries are replaced, so
+# re-running adds no copies.
+input=$(cat)
+if ! command -v jq >/dev/null 2>&1; then
+  printf '%s' "$input"
+  exit 0
+fi
+printf '%s' "${input:-"{}"}" | jq --indent 2 '
+  def is_vale: any(.hooks[]?; .command | test("/vale-"));
+  def add_hook(event; entry):
+    .hooks[event] = ([(.hooks[event] // [])[] | select(is_vale | not)] + [entry]);
+  add_hook("PostToolUse"; {matcher: "Edit|Write|MultiEdit",
+    hooks: [{type: "command", command: "~/.claude/hooks/vale-post-edit.sh"}]})
+  | add_hook("Stop"; {hooks: [{type: "command", command: "~/.claude/hooks/vale-stop.sh"}]})
+'
