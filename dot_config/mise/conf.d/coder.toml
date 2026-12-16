@@ -20,14 +20,23 @@ broot = "latest"
 shellcheck = "latest"
 hexyl = "latest"
 vale = "latest"
-tree-sitter = "latest"
-# C compiler for nvim-treesitter parsers, used through CC below.
+# Zig is the C compiler and linker here (zig-cc and zig-ar below). The box
+# has no gcc or binutils, and apt isn't used.
 zig = "latest"
+# nvim-treesitter needs tree-sitter CLI 0.26.1+, and the official builds need
+# glibc 2.39. Ubuntu 22.04 has 2.35, so cargo compiles it (binstall is off).
+rust = "latest"
+"cargo:tree-sitter-cli" = "latest"
 
 [env]
-# Wrapper around `zig cc` (dot_local/bin/executable_zig-cc).
+# Wrappers around `zig cc` and `zig ar` (dot_local/bin/executable_zig-*).
 CC = "{{env.HOME}}/.local/bin/zig-cc"
+AR = "{{env.HOME}}/.local/bin/zig-ar"
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER = "{{env.HOME}}/.local/bin/zig-cc"
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER = "{{env.HOME}}/.local/bin/zig-cc"
 
 [settings]
+# cargo-binstall would download the glibc 2.39 build of tree-sitter-cli.
+cargo.binstall = false
 # These compile from source and need apt build packages.
 disable_tools = ["erlang", "elixir", "ruby", "gem:rails", "postgres", "dexter"]

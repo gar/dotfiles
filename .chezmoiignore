@@ -23,4 +23,5 @@ Library
 # Tool list for Coder workspaces (installed by install.sh)
 .config/mise/conf.d/coder.toml
 .local/bin/zig-cc
+.local/bin/zig-ar
 {{- end }}

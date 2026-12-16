@@ -1,12 +1,27 @@
 #!/bin/sh
-# C compiler for Coder workspaces (CC in ~/.config/mise/conf.d/coder.toml).
-# The tree-sitter CLI passes Rust target names such as
+# C compiler and Rust linker for Coder workspaces (CC and
+# CARGO_TARGET_*_LINKER in ~/.config/mise/conf.d/coder.toml).
+# tree-sitter and rustc pass Rust target names such as
 # x86_64-unknown-linux-gnu, which zig rejects. zig wants x86_64-linux-gnu.
+# Only target arguments change: paths such as the Rust toolchain folder also
+# contain "-unknown-linux-" and must stay as they are.
+# tree-sitter-cli also links with --dynamic-list (to export its ts_current_*
+# allocators), which zig's linker rejects. -rdynamic exports all symbols,
+# those four included.
+# mise tools are not on PATH inside install.sh (mise install runs cargo, which
+# runs this wrapper), so fall back to asking mise where zig is.
+zig=$(command -v zig || "$(command -v mise || echo "$HOME/.local/bin/mise")" which zig 2>/dev/null) || {
+  echo "$0: zig not found; install it with mise" >&2
+  exit 127
+}
+prev=
 for arg; do
   shift
-  case $arg in
-    *-unknown-linux-*) arg=$(printf '%s' "$arg" | sed 's/-unknown-linux-/-linux-/') ;;
+  case "$prev,$arg" in
+    -target,*-unknown-* | *,--target=*-unknown-*) arg=$(printf '%s' "$arg" | sed 's/-unknown-/-/') ;;
+    *,-Wl,--dynamic-list=*) arg=-rdynamic ;;
   esac
   set -- "$@" "$arg"
+  prev=$arg
 done
-exec zig cc "$@"
+exec "$zig" cc "$@"

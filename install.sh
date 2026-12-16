@@ -65,7 +65,10 @@ if ! command -v unzip >/dev/null 2>&1; then
 fi
 
 # A failed tool must not stop the workspace from starting: warn and go on.
+# zig and rust go first: mise installs tools in parallel, and cargo links its
+# build scripts with zig-cc within seconds, before zig would be downloaded.
 cd "$HOME"
-"$mise" install --yes || echo "install.sh: mise install failed for some tools; run 'mise install' to retry" >&2
+{ "$mise" install --yes zig rust && "$mise" install --yes; } ||
+  echo "install.sh: mise install failed for some tools; run 'mise install' to retry" >&2
 # vale was missing when chezmoi ran its sync script, so sync the styles now.
 "$mise" exec -- vale sync >/dev/null || echo "install.sh: vale sync failed" >&2

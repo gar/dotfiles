@@ -1,0 +1,10 @@
+#!/bin/sh
+# Archiver for Coder workspaces (AR in ~/.config/mise/conf.d/coder.toml).
+# The box has no binutils, so cc-rs uses zig's ar.
+# mise tools are not on PATH inside install.sh (mise install runs cargo, which
+# runs this wrapper), so fall back to asking mise where zig is.
+zig=$(command -v zig || "$(command -v mise || echo "$HOME/.local/bin/mise")" which zig 2>/dev/null) || {
+  echo "$0: zig not found; install it with mise" >&2
+  exit 127
+}
+exec "$zig" ar "$@"
