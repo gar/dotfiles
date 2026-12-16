@@ -1,0 +1,33 @@
+# Coder workspaces only: .chezmoiignore skips this file unless $CODER is set.
+# install.sh runs `mise install` there. Every tool here is a prebuilt binary
+# in ~/.local/share/mise, so it needs no sudo and stays on the /home disk.
+# Neovim, node and python come from config.toml.
+
+[tools]
+go = "latest"
+ripgrep = "latest"
+fd = "latest"
+bat = "latest"
+eza = "latest"
+fzf = "latest"
+zoxide = "latest"
+direnv = "latest"
+sd = "latest"
+"aqua:dalance/procs" = "latest"
+hyperfine = "latest"
+btop = "latest"
+broot = "latest"
+shellcheck = "latest"
+hexyl = "latest"
+vale = "latest"
+tree-sitter = "latest"
+# C compiler for nvim-treesitter parsers, used through CC below.
+zig = "latest"
+
+[env]
+# Wrapper around `zig cc` (dot_local/bin/executable_zig-cc).
+CC = "{{env.HOME}}/.local/bin/zig-cc"
+
+[settings]
+# These compile from source and need apt build packages.
+disable_tools = ["erlang", "elixir", "ruby", "gem:rails", "postgres", "dexter"]

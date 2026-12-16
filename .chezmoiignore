@@ -18,3 +18,9 @@ Library
 # Work (MDM-managed) machines: don't touch system preferences
 .macos
 {{- end }}
+
+{{- if not (env "CODER") }}
+# Tool list for Coder workspaces (installed by install.sh)
+.config/mise/conf.d/coder.toml
+.local/bin/zig-cc
+{{- end }}

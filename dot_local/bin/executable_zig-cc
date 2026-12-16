@@ -1,0 +1,12 @@
+#!/bin/sh
+# C compiler for Coder workspaces (CC in ~/.config/mise/conf.d/coder.toml).
+# The tree-sitter CLI passes Rust target names such as
+# x86_64-unknown-linux-gnu, which zig rejects. zig wants x86_64-linux-gnu.
+for arg; do
+  shift
+  case $arg in
+    *-unknown-linux-*) arg=$(printf '%s' "$arg" | sed 's/-unknown-linux-/-linux-/') ;;
+  esac
+  set -- "$@" "$arg"
+done
+exec zig cc "$@"

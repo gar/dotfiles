@@ -32,14 +32,16 @@ Bootstrap asks for your `sudo` password (apt) and your login password (`chsh` to
 
 ### Coder workspaces and Codespaces
 
-`coder dotfiles` and GitHub Codespaces run `install.sh` from the repo root, and the script doesn't install packages. If chezmoi is missing, it downloads the chezmoi binary to `~/.local/bin`. Then it applies the clone with `chezmoi init --apply --force`, which replaces files the image already has, such as `~/.zshrc`.
+`coder dotfiles` and GitHub Codespaces run `install.sh` from the repo root. If chezmoi is missing, it downloads the chezmoi binary to `~/.local/bin`. Then it applies the clone with `chezmoi init --apply --force`, which replaces files the image already has, such as `~/.zshrc`.
 
 These installers don't attach a terminal, so set the prompt answers in the environment:
 
 - `DOTFILES_EMAIL` sets the git email. If it is not set, the script uses `$GIT_AUTHOR_EMAIL` (Coder sets it), then the existing global `user.email`.
 - `DOTFILES_WORK` sets `isWork` (default `true`). On Linux it doesn't change anything.
 
-Tools the dotfiles use, such as vale, mise and the zsh plugins, are not installed. Each part that needs a tool skips itself when the tool is missing.
+On Coder workspaces (`$CODER` is `true`), the script then installs mise and runs `mise install`. chezmoi applies `dot_config/mise/conf.d/coder.toml` only on Coder. That file lists prebuilt CLI tools (Neovim, ripgrep, fd, bat, eza, vale and others) and Zig as the C compiler for treesitter parsers. It also turns off the runtimes that compile from source (Erlang, Elixir, Ruby, Postgres). mise puts the tools in `~/.local/share/mise`, on the `/home` disk, and doesn't need sudo. The only apt package is `unzip` for Mason, installed if sudo works without a password. The first workspace start takes a few extra minutes, and later starts skip the installed tools.
+
+Elsewhere (Codespaces), the script doesn't install tools. Each part of the dotfiles that needs a tool skips itself when the tool is missing.
 
 ### What it does
 
