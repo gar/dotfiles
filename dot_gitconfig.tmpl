@@ -17,7 +17,12 @@
 	email = {{ .email }}
 	name = Gar Morley
 [merge]
-  conflictStyle = zdiff3
+  # zdiff3 needs git 2.35+. Older git (2.34 on Ubuntu 22.04) fails every checkout on it.
+{{- $gitVersion := "0.0.0" }}
+{{- if lookPath "git" }}
+{{-   $gitVersion = output "git" "--version" | regexFind "[0-9]+\\.[0-9]+\\.[0-9]+" }}
+{{- end }}
+  conflictStyle = {{ if semverCompare ">=2.35.0" $gitVersion }}zdiff3{{ else }}diff3{{ end }}
 [diff]
   colorMoved = default
 [credential "https://github.com"]
