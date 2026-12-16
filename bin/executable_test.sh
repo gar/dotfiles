@@ -53,7 +53,7 @@ CHEZMOI_CFG="$CHEZMOI_CFG_DIR/isWork-false.toml"
 # ---------------------------------------------------------------------------
 if run_check "shellcheck" "$FILTER"; then
   if command -v shellcheck &>/dev/null; then
-    for f in "$REPO_DIR"/bin/executable_* "$REPO_DIR"/dot_macos "$REPO_DIR"/dot_config/raycast-scripts/executable_*.sh; do
+    for f in "$REPO_DIR"/bin/executable_* "$REPO_DIR"/dot_macos "$REPO_DIR"/install.sh "$REPO_DIR"/dot_config/raycast-scripts/executable_*.sh; do
       [[ -f "$f" ]] || continue
       basename="$(basename "$f")"
       # zsh scripts are syntax-checked with `zsh -n` under shell-syntax instead

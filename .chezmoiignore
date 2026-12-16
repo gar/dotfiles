@@ -1,6 +1,7 @@
 # Repo-only files — not dotfiles to sync
 README.md
 TUTORIAL.md
+install.sh
 CLAUDE.md
 
 {{- if ne .chezmoi.os "darwin" }}

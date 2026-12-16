@@ -19,7 +19,7 @@ jobs:
       # shellcheck is preinstalled on ubuntu-latest runners
       - name: ShellCheck
         run: |
-          shellcheck -e SC1091,SC2034,SC2044,SC2046,SC2064,SC2086,SC2162 bin/executable_*.sh dot_macos
+          shellcheck -e SC1091,SC2034,SC2044,SC2046,SC2064,SC2086,SC2162 bin/executable_*.sh dot_macos install.sh
 
       - name: Bash syntax check
         run: |

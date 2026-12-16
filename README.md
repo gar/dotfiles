@@ -30,6 +30,17 @@ Bootstrap asks for your `sudo` password (apt) and your login password (`chsh` to
 
 **Non-interactive runs:** set `HOMEBREW_DOTFILES_WORK=0|1` to answer the work-machine prompt and `DOTFILES_EMAIL=you@example.com` to answer the git email prompt. `DOTFILES_REPO` (default `gar`) changes the repo `chezmoi init` applies, e.g. `file:///path/to/checkout`.
 
+### Coder workspaces and Codespaces
+
+`coder dotfiles` and GitHub Codespaces run `install.sh` from the repo root, and the script doesn't install packages. If chezmoi is missing, it downloads the chezmoi binary to `~/.local/bin`. Then it applies the clone with `chezmoi init --apply --force`, which replaces files the image already has, such as `~/.zshrc`.
+
+These installers don't attach a terminal, so set the prompt answers in the environment:
+
+- `DOTFILES_EMAIL` sets the git email. If it is not set, the script uses `$GIT_AUTHOR_EMAIL` (Coder sets it), then the existing global `user.email`.
+- `DOTFILES_WORK` sets `isWork` (default `true`). On Linux it doesn't change anything.
+
+Tools the dotfiles use, such as vale, mise and the zsh plugins, are not installed. Each part that needs a tool skips itself when the tool is missing.
+
 ### What it does
 
 1. Ask whether this is a work machine (see [Work Machines](#work-machines))
