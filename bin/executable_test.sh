@@ -238,11 +238,11 @@ if run_check "chezmoi-template" "$FILTER"; then
         cfg="$CHEZMOI_CFG_DIR/isWork-$is_work.toml"
         # Validate template syntax only — templates that call onepassword* will
         # fail to *execute* without 1Password auth, so we just check parsing.
-        if chezmoi --config "$cfg" execute-template --init < "$f" >/dev/null 2>&1; then
+        if chezmoi --config "$cfg" --source "$REPO_DIR" execute-template --init < "$f" >/dev/null 2>&1; then
           pass "template $basename (isWork=$is_work)"
         else
           # Retry: if the error is about 1Password, treat as a syntax pass
-          ERR=$(chezmoi --config "$cfg" execute-template --init < "$f" 2>&1 || true)
+          ERR=$(chezmoi --config "$cfg" --source "$REPO_DIR" execute-template --init < "$f" 2>&1 || true)
           if echo "$ERR" | grep -qi "onepassword\|1password\|op:"; then
             pass "template $basename (isWork=$is_work, skipped — requires 1Password)"
           else

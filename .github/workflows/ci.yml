@@ -246,13 +246,15 @@ jobs:
         run: |
           FAILED=0
           # .chezmoiignore is a template too, despite lacking the .tmpl suffix
-          for f in $(find . \( -name '*.tmpl' -o -name '.chezmoiignore' \) -not -path './.git/*'); do
+          # -print0 keeps paths with spaces (private_Application Support) whole
+          while IFS= read -r -d '' f; do
             for is_work in false true; do
               cfg="$RUNNER_TEMP/isWork-$is_work.toml"
               echo "checking $f (isWork=$is_work)"
-              if ! chezmoi --config "$cfg" execute-template --init < "$f" > /dev/null 2>&1; then
+              # --source: include resolves paths against the checkout, not ~/.local/share/chezmoi
+              if ! chezmoi --config "$cfg" --source "$GITHUB_WORKSPACE" execute-template --init < "$f" > /dev/null 2>&1; then
                 # Templates using 1Password functions can't render in CI — skip them
-                ERR=$(chezmoi --config "$cfg" execute-template --init < "$f" 2>&1 || true)
+                ERR=$(chezmoi --config "$cfg" --source "$GITHUB_WORKSPACE" execute-template --init < "$f" 2>&1 || true)
                 if echo "$ERR" | grep -qi "onepassword\|1password\|op:"; then
                   echo "  skipped (requires 1Password)"
                 else
@@ -262,7 +264,7 @@ jobs:
                 fi
               fi
             done
-          done
+          done < <(find . \( -name '*.tmpl' -o -name '.chezmoiignore' \) -not -path './.git/*' -print0)
           exit $FAILED
 
   ubuntu-packages:
