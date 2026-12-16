@@ -14,14 +14,19 @@ zig=$(command -v zig || "$(command -v mise || echo "$HOME/.local/bin/mise")" whi
   echo "$0: zig not found; install it with mise" >&2
   exit 127
 }
+# zig cc also defines NDEBUG at -O1 and above, and gcc and clang don't. Some
+# parsers (tree-sitter-just) refuse to build with it, so -UNDEBUG goes first,
+# unless the caller asked for NDEBUG.
+undef=-UNDEBUG
 prev=
 for arg; do
   shift
   case "$prev,$arg" in
     -target,*-unknown-* | *,--target=*-unknown-*) arg=$(printf '%s' "$arg" | sed 's/-unknown-/-/') ;;
     *,-Wl,--dynamic-list=*) arg=-rdynamic ;;
+    *,-DNDEBUG*) undef= ;;
   esac
   set -- "$@" "$arg"
   prev=$arg
 done
-exec "$zig" cc "$@"
+exec "$zig" cc $undef "$@"
