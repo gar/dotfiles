@@ -15,7 +15,9 @@ set -eu
 
 src=$(cd -- "$(dirname -- "$0")" && pwd -P)
 
-if command -v chezmoi >/dev/null 2>&1; then
+# Run it, not just find it: some images ship a snap chezmoi that the user
+# cannot run ("cannot track application process").
+if chezmoi --version >/dev/null 2>&1; then
   chezmoi=chezmoi
 else
   bin_dir="$HOME/.local/bin"
